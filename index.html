@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProMail CI - Solutions E-mails Professionnels</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f1f5f9; 
+        }
+
+        .gradient-bg { 
+            background: radial-gradient(circle at top right, #2563eb, #1e3a8a); 
+        }
+
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.8); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+        }
+
+        .email-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .email-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .whatsapp-float {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <!-- Notifications -->
+    <div id="toast" class="fixed bottom-24 right-6 z-[2000] transform translate-y-20 opacity-0 transition-all duration-300 px-6 py-3 rounded-xl shadow-2xl font-medium text-white"></div>
+
+    <!-- WhatsApp Button -->
+    <a href="https://wa.me/2250546919345?text=Bonjour,%20je%20souhaite%20un%20conseil%20pour%20un%20email%20pro" 
+       class="whatsapp-float fixed bottom-6 right-6 bg-[#25d366] text-white w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg z-50 hover:scale-110 transition-transform"
+       aria-label="Contact WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Mode Admin Indicator -->
+    <div id="adminBadge" class="fixed top-20 right-6 z-40 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg hidden">
+        <i class="fas fa-user-shield mr-1"></i> Mode Admin
+    </div>
+
+    <!-- Navigation -->
+    <nav class="absolute top-0 w-full p-6 flex justify-between items-center text-white z-10">
+        <div class="flex items-center gap-2 font-bold text-xl">
+            <div class="bg-white text-blue-700 p-2 rounded-lg"><i class="fas fa-envelope-open-text"></i></div>
+            ProMail CI
+        </div>
+        <div class="flex gap-3">
+            <button onclick="toggleAdminMode()" id="adminToggleBtn" class="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                <i class="fas fa-lock-open mr-1"></i> Admin
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="gradient-bg text-white pt-32 pb-24 px-6 text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#FFFFFF" d="M44.7,-76.4C58.8,-69.2,71.8,-59.1,79.6,-45.8C87.4,-32.6,90,-16.3,88.5,-0.9C87,14.6,81.4,29.1,73.1,41.5C64.8,54,53.8,64.3,40.9,71.2C28,78.1,14,81.5,-0.6,82.5C-15.1,83.5,-30.3,82.1,-43.8,75.7C-57.3,69.4,-69.2,58.1,-76.8,44.6C-84.4,31.1,-87.7,15.6,-86.7,0.6C-85.7,-14.4,-80.4,-28.8,-72.1,-41.2C-63.7,-53.6,-52.3,-64,-39.2,-71.8C-26.1,-79.6,-13.1,-84.8,1,-86.5C15.1,-88.2,30.3,-83.5,44.7,-76.4Z" transform="translate(100 100)" />
+            </svg>
+        </div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight">Boostez votre <span class="text-blue-200">crédibilité</span></h1>
+            <p class="text-lg md:text-xl opacity-90 mb-10 leading-relaxed max-w-2xl mx-auto">
+                Ne communiquez plus avec une adresse générique. Optez pour le professionnalisme avec nos domaines @votre-entreprise.ci.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#catalog" class="bg-white text-blue-700 px-8 py-4 rounded-2xl font-bold shadow-xl hover:shadow-2xl transition-all flex items-center justify-center">
+                    Parcourir les offres <i class="fas fa-arrow-down ml-2 text-sm"></i>
+                </a>
+                <button onclick="shareLink()" class="bg-blue-800/40 backdrop-blur-md border border-white/20 px-8 py-4 rounded-2xl font-bold hover:bg-blue-800/60 transition-all">
+                    <i class="fas fa-share-nodes mr-2"></i> Partager
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="max-w-6xl mx-auto -mt-12 px-6 grid grid-cols-1 md:grid-cols-3 gap-6 relative z-20">
+        <div class="glass-card p-8 rounded-3xl shadow-xl flex flex-col items-center text-center">
+            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <i class="fas fa-bolt-lightning"></i>
+            </div>
+            <h3 class="font-bold text-xl mb-2">Setup Instantané</h3>
+            <p class="text-slate-500 text-sm">Activation complète de vos services en moins de 15 minutes chrono.</p>
+        </div>
+        <div class="glass-card p-8 rounded-3xl shadow-xl flex flex-col items-center text-center">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <i class="fas fa-shield-check"></i>
+            </div>
+            <h3 class="font-bold text-xl mb-2">100% Sécurisé</h3>
+            <p class="text-slate-500 text-sm">Serveurs basés sur des protocoles chiffrés pour protéger vos données.</p>
+        </div>
+        <div class="glass-card p-8 rounded-3xl shadow-xl flex flex-col items-center text-center">
+            <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <i class="fas fa-headset"></i>
+            </div>
+            <h3 class="font-bold text-xl mb-2">Support Local</h3>
+            <p class="text-slate-500 text-sm">Un expert ivoirien vous accompagne 7j/7 pour la configuration.</p>
+        </div>
+    </section>
+
+    <!-- Main Catalog -->
+    <main id="catalog" class="max-w-7xl mx-auto py-24 px-6">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+            <div>
+                <span class="text-blue-600 font-bold tracking-widest uppercase text-xs">Notre sélection</span>
+                <h2 class="text-4xl font-black text-slate-800 mt-2">Adresses Disponibles</h2>
+            </div>
+            <div class="relative w-full md:w-80">
+                <input type="text" id="searchInput" placeholder="Rechercher un domaine..." 
+                       class="w-full pl-12 pr-4 py-4 rounded-2xl bg-white border-none shadow-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div id="email-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Dynamically injected -->
+        </div>
+    </main>
+
+    <!-- Add Email Modal (Admin only) -->
+    <div id="addEmailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1001] hidden justify-center items-center p-4">
+        <div class="bg-white rounded-[2rem] p-8 max-w-lg w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Ajouter une offre</h2>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="handleAddEmail(event)" class="space-y-4">
+                <input type="email" id="emailAddress" placeholder="Ex: contact@entreprise.ci" class="w-full px-4 py-3 bg-slate-100 rounded-xl outline-none" required>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="emailPrice" placeholder="Prix (FCFA)" class="w-full px-4 py-3 bg-slate-100 rounded-xl outline-none" required>
+                    <select id="emailCategory" class="w-full px-4 py-3 bg-slate-100 rounded-xl outline-none">
+                        <option value="STANDARD">Standard</option>
+                        <option value="PREMIUM">Premium</option>
+                        <option value="OFFRE SPÉCIALE">Spécial</option>
+                    </select>
+                </div>
+                <textarea id="emailDesc" placeholder="Description courte..." rows="3" class="w-full px-4 py-3 bg-slate-100 rounded-xl outline-none"></textarea>
+                <button class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Publier l'adresse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1001] hidden justify-center items-center p-4">
+        <div class="bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Accès Administration</h2>
+                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 text-2xl">&times;</button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)">
+                <input type="password" id="adminPassword" placeholder="Mot de passe" class="w-full px-5 py-4 bg-slate-100 rounded-xl mb-4 outline-none focus:ring-2 focus:ring-blue-500">
+                <button class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition">Se connecter</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-white py-16 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-slate-800 pb-12 mb-12">
+            <div class="space-y-4">
+                <h3 class="text-2xl font-bold">ProMail CI</h3>
+                <p class="text-slate-400">Le leader de l'identité numérique professionnelle en Côte d'Ivoire.</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="font-bold uppercase text-xs tracking-widest text-blue-500">Contact rapide</h4>
+                <p class="text-slate-300"><i class="fas fa-phone mr-2"></i> +225 05 46 91 93 45</p>
+                <p class="text-slate-300"><i class="fas fa-location-dot mr-2"></i> Abidjan, Côte d'Ivoire</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="font-bold uppercase text-xs tracking-widest text-blue-500">Horaires Support</h4>
+                <p class="text-slate-300 text-sm">Lun - Ven: 08:00 - 20:00<br>Sam - Dim: 10:00 - 18:00</p>
+            </div>
+        </div>
+        <p class="text-center text-slate-500 text-sm">&copy; 2024 ProMail CI. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        // --- Data Management ---
+        let emails = JSON.parse(localStorage.getItem('promail_v2_emails')) || [
+            { id: 1, address: "direction@groupe.ci", price: 25000, description: "Haut de gamme pour exécutifs.", category: "PREMIUM" },
+            { id: 2, address: "ventes@boutique.ci", price: 12000, description: "Idéal pour booster vos ventes.", category: "OFFRE SPÉCIALE" },
+            { id: 3, address: "contact@startup.ci", price: 8000, description: "Parfait pour lancer votre activité.", category: "STANDARD" },
+            { id: 4, address: "info@immobilier.ci", price: 15000, description: "Pour les professionnels de l'immobilier.", category: "PREMIUM" },
+            { id: 5, address: "contact@sante.ci", price: 10000, description: "Spécialisé pour les cliniques et médecins.", category: "STANDARD" }
+        ];
+
+        let isAdmin = false;
+
+        // --- Core Functions ---
+        const formatCurrency = (amount) => new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `fixed bottom-24 right-6 z-[2000] px-6 py-3 rounded-xl shadow-2xl font-medium text-white transition-all duration-300 transform translate-y-0 opacity-100 ${type === 'success' ? 'bg-emerald-500' : 'bg-red-500'}`;
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function renderEmails() {
+            const container = document.getElementById('email-list');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filtered = emails.filter(e => 
+                e.address.toLowerCase().includes(search) || 
+                e.category.toLowerCase().includes(search) ||
+                e.description.toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-20 text-center">
+                        <i class="fas fa-search text-5xl text-slate-200 mb-4"></i>
+                        <p class="text-slate-500">Aucun résultat pour cette recherche.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(email => `
+                <div class="email-card bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm relative group">
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest uppercase ${getCategoryStyle(email.category)}">
+                            ${email.category}
+                        </span>
+                        <div class="text-right">
+                            <p class="text-2xl font-black text-blue-600">${formatCurrency(email.price)}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 break-all">${escapeHtml(email.address)}</h3>
+                    <p class="text-slate-500 text-sm mb-8 line-clamp-2">${escapeHtml(email.description)}</p>
+                    
+                    <div class="space-y-3">
+                        <a href="https://wa.me/2250546919345?text=Bonjour,%20je%20souhaite%20commander%20l'email%20${encodeURIComponent(email.address)}" 
+                           class="w-full flex items-center justify-center gap-2 bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-colors">
+                            <i class="fab fa-whatsapp"></i> Réserver maintenant
+                        </a>
+                        ${isAdmin ? `
+                            <button onclick="deleteEmail(${email.id})" class="w-full flex items-center justify-center gap-2 text-red-500 text-sm font-bold py-2 hover:bg-red-50 rounded-lg transition">
+                                <i class="fas fa-trash-can"></i> Supprimer l'annonce
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function getCategoryStyle(cat) {
+            switch(cat) {
+                case 'PREMIUM': return 'bg-blue-50 text-blue-600 border border-blue-100';
+                case 'OFFRE SPÉCIALE': return 'bg-rose-50 text-rose-600 border border-rose-100';
+                default: return 'bg-slate-50 text-slate-600 border border-slate-100';
+            }
+        }
+
+        // --- Admin Functions ---
+        function openAddModal() {
+            document.getElementById('addEmailModal').style.display = 'flex';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addEmailModal').style.display = 'none';
+            document.getElementById('addEmailForm')?.reset();
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function toggleAdminMode() {
+            if (isAdmin) {
+                // Déconnexion
+                isAdmin = false;
+                document.getElementById('adminBadge').classList.add('hidden');
+                document.getElementById('adminToggleBtn').innerHTML = '<i class="fas fa-lock-open mr-1"></i> Admin';
+                showToast('Mode admin désactivé');
+                renderEmails(); // Rafraîchir pour cacher les boutons supprimer
+            } else {
+                // Ouverture du modal de connexion
+                openLoginModal();
+            }
+        }
+
+        window.handleAdminLogin = (e) => {
+            e.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+            if (password === 'promail2024') {
+                isAdmin = true;
+                document.getElementById('adminBadge').classList.remove('hidden');
+                document.getElementById('adminToggleBtn').innerHTML = '<i class="fas fa-lock mr-1"></i> Quitter Admin';
+                showToast('Mode Administrateur activé - Vous pouvez maintenant supprimer des emails');
+                closeLoginModal();
+                renderEmails(); // ← IMPORTANT: Rafraîchir pour afficher les boutons supprimer
+            } else {
+                showToast('Mot de passe incorrect', 'error');
+            }
+            document.getElementById('adminPassword').value = '';
+        };
+
+        window.handleAddEmail = (e) => {
+            e.preventDefault();
+            if (!isAdmin) {
+                showToast('Vous devez être connecté en mode admin', 'error');
+                return;
+            }
+            
+            const newMail = {
+                id: Date.now(),
+                address: document.getElementById('emailAddress').value,
+                price: parseInt(document.getElementById('emailPrice').value),
+                description: document.getElementById('emailDesc').value || "Profitez de cette offre exclusive !",
+                category: document.getElementById('emailCategory').value
+            };
+            
+            emails.unshift(newMail);
+            localStorage.setItem('promail_v2_emails', JSON.stringify(emails));
+            renderEmails();
+            closeAddModal();
+            showToast('Nouvelle offre publiée !');
+            e.target.reset();
+        };
+
+        window.deleteEmail = (id) => {
+            if (!isAdmin) {
+                showToast('Action réservée aux administrateurs', 'error');
+                return;
+            }
+            if(confirm('⚠️ Supprimer cette offre définitivement ?')) {
+                emails = emails.filter(e => e.id !== id);
+                localStorage.setItem('promail_v2_emails', JSON.stringify(emails));
+                renderEmails();
+                showToast('Offre supprimée');
+            }
+        };
+
+        window.shareLink = async () => {
+            try {
+                await navigator.share({ title: 'ProMail CI', text: 'Des emails professionnels pour votre entreprise !', url: window.location.href });
+            } catch (err) {
+                navigator.clipboard.writeText(window.location.href);
+                showToast('Lien copié dans le presse-papier !');
+            }
+        };
+
+        // Ajouter un bouton "Ajouter" dans l'interface admin
+        function updateAdminUI() {
+            const catalogHeader = document.querySelector('#catalog .flex.flex-col.md\\:flex-row');
+            if (isAdmin) {
+                // Vérifier si le bouton existe déjà
+                if (!document.getElementById('adminAddBtn')) {
+                    const addBtn = document.createElement('button');
+                    addBtn.id = 'adminAddBtn';
+                    addBtn.onclick = openAddModal;
+                    addBtn.className = 'bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-700 transition-all flex items-center gap-2 shadow-md';
+                    addBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Nouvelle offre';
+                    catalogHeader?.appendChild(addBtn);
+                }
+            } else {
+                const addBtn = document.getElementById('adminAddBtn');
+                if (addBtn) addBtn.remove();
+            }
+        }
+
+        // Observer les changements d'état admin
+        const originalRender = renderEmails;
+        window.renderEmails = function() {
+            originalRender();
+            updateAdminUI();
+        };
+        renderEmails = window.renderEmails;
+
+        // --- Initialization ---
+        document.getElementById('searchInput').addEventListener('input', () => renderEmails());
+        
+        // Fermer les modals en cliquant à l'extérieur
+        window.onclick = (e) => {
+            if (e.target === document.getElementById('addEmailModal')) closeAddModal();
+            if (e.target === document.getElementById('loginModal')) closeLoginModal();
+        };
+
+        // Initial Load
+        renderEmails();
+    </script>
+</body>
+</html>
